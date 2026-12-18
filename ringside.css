@@ -75,3 +75,11 @@
 .archive-layout li button[aria-pressed=true]{background:#ffe5c2;color:#673114}
 @media screen{.archive-ring.large svg{width:850px;max-width:none}}
 @media print{.archive-tools,#station-caption{display:none}.archive-layout li button{padding:0}.archive-ring{overflow:visible}}
+.sample-picker{display:flex;flex-wrap:wrap;gap:6px}
+.nested-courses,.source-index,.course-audit{border:1px solid #d0dcd7;border-radius:9px;padding:10px;margin:12px 0;background:#f4f8f6;color:#183d38}
+.course-audit[open]{background:#fff6df;color:#563605}
+.nested-courses summary,.course-audit summary,.source-index summary{cursor:pointer;font-weight:700}
+.nested-courses>div{border-top:1px solid #ccd9d3;padding:10px 0}
+.source-index a,.nested-courses a{display:inline-block;padding:8px;color:#165c59}
+.nested-courses button[aria-pressed=true]{background:#176554;color:white}
+@media print{.sample-picker,.nested-courses,.source-index{display:none!important}.archive-layout{break-inside:avoid}.archive-layout li{break-inside:avoid}.archive-layout svg{max-height:165mm}}

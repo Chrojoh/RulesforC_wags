@@ -67,30 +67,37 @@ async function run(){
       switchTab('rules');
       $('build').click();
       test($('rally-output').innerText.includes('Cynthia Sweet'),'Advanced sample button');
-      for(const [cls,cfg] of Object.entries(RALLY_CLASSES_CFG)){
+      for(const cls of Object.keys(RALLY_CLASSES_CFG)){
         showRallySample(cls);
-        const {points,ids}=rallySamples[cls],list=seq(ids);
-        test(list.length>=cfg.min&&list.length<=cfg.max,cls+' length');
-        if(cls==='Advanced'){
-          test(list.length===18 && rallySamples[cls].cones.length===7,'Advanced archive');
-          test(document.querySelector('#rally-svg-map path[stroke-dasharray]').getAttribute('d')===rallySamples.Advanced.secondWeave,'Second weave dashed');
+        test(rallySamples[cls].length>=2,cls+' choices');
+        rallySamples[cls].forEach((sample,i)=>{
+          document.querySelectorAll('[data-course]')[i].click();
+          const list=seq(sample.ids),name=cls+' '+i;
+          const [left,top,width,height]=sample.box.split(' ').map(Number);
+          sample.stations.forEach(([x,y],j)=>{
+            test(x-17>=left && y-17>=top && x+17<=left+width && y+17<=top+height,name+' station outside ring '+(j+1));
+            test(sample.stations.slice(j+1).every(([u,v])=>Math.hypot(x-u,y-v)>=34),name+' overlapping station '+(j+1));
+          });
+          test(list.every(Boolean),name+' sign IDs');
           const dots=document.querySelectorAll('#rally-svg-map g');
-          test(dots.length===18 && document.querySelectorAll('.archive-layout li').length===18,'Advanced render');
-          document.querySelectorAll('.archive-layout li button')[15].click();
-          test(dots[15].getAttribute('aria-pressed')==='true','Joined station selection');
+          test(list.length===dots.length && document.querySelectorAll('.archive-layout li').length===dots.length,name+' stations');
+          test($('rally-output').innerText.includes(sample.title),name+' title');
+          test(document.querySelector('.course-audit').innerText.length>0,name+' checks');
+          if(sample.dash)test(document.querySelector('#rally-svg-map path[stroke-dasharray="11 7"]').getAttribute('d')===sample.dash,name+' crossing');
+          document.querySelectorAll('.archive-layout li button')[1].click();
+          test(dots[1].getAttribute('aria-pressed')==='true',name+' selection');
           $('map-size').click();
-          test(document.body.scrollWidth<=innerWidth,'Advanced overflow');
+          test(document.body.scrollWidth<=innerWidth,name+' overflow');
           $('map-size').click();
-          continue;
-        }
-        test(points.length===list.length+2,cls+' route');
-        test(rallyOwnPool(list,cls).length>=cfg.minFromOwn,cls+' quota');
-        test(!checkSequence(list,cls).length,cls+' sequence');
-        const route=points.map(([rx,ry])=>({rx,ry}));
-        test(list.every((s,j)=>corner(route,j+1)===s.hdg),cls+' angles');
-        test(points.every(([x,y],i)=>points.slice(i+1).every(([u,v])=>Math.hypot(x-u,y-v)>=10)),cls+' spacing');
-        test($('rally-svg-map')&&document.querySelectorAll('.sample-layout li').length===list.length,cls+' render');
+        });
       }
+      for(const [i,pair] of linkedSets.entries())for(const side of [2,3]){
+        document.querySelector('[data-pair="'+i+'"][data-side="'+side+'"]').click();
+        const [cls,n]=pair[side];
+        test(document.querySelector('#rally-output h2').textContent===cls+' · '+rallySamples[cls][n].title,'nested '+cls);
+      }
+      document.querySelector('[data-pair="0"][data-side="2"]').click();
+      test(document.querySelector('.nested-courses').open && $('rally-output').innerText.includes('Starter · Nested diagonal'),'nested sample');
       go('ranger5');$('Judge').click();$('pin').click();
     });
     await page.fill('#lookup','90 degrees');
@@ -110,8 +117,15 @@ async function run(){
     assert.match(await page.innerText('#rally-output'),/Zoom 2/);
     assert.equal(await page.getByText('Generate Course').count(),0);
     await page.waitForSelector('#rally-svg-map');
+    await page.emulateMedia({media:'print'});
+    await page.evaluate(()=>{
+      for(const [cls,courses] of Object.entries(rallySamples))courses.forEach((s,i)=>{
+        showRallySample(cls,i);
+        if(!document.getElementById('rally-svg-map').getBoundingClientRect().width || document.querySelector('.sample-picker').offsetWidth)throw Error('Print layout '+cls);
+      });
+    });
     assert.deepEqual(errors,[]);
-    console.log('Passed • both roles, 58 classes, 15 maps, scoring boundaries, 7 fixed Rally examples, offline reload and navigation');
+    console.log('Passed • both roles, 58 classes, 15 maps, scoring boundaries, 7 Rally libraries, offline reload and navigation');
   }finally{await browser.close()}
 }
 run().catch(e=>{console.error(e);process.exitCode=1}).finally(()=>server.close());

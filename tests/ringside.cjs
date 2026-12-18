@@ -7,7 +7,7 @@ const assert=require('node:assert/strict');
 const types={js:'text/javascript',css:'text/css',html:'text/html',png:'image/png',json:'application/json'};
 const server=http.createServer((req,res)=>{
   const name=req.url.split('?')[0].split('/').pop()||'index.html';
-  if(!/^(index\.html|(courses|maps|sw|ringside)\.js|ringside\.css|icon-(192|512)\.png|manifest\.json)$/.test(name)){
+  if(!/^(index\.html|(courses|maps|sw|ringside)\.js|ringside\.css|icon-(180|192|512)\.png|manifest\.json)$/.test(name)){
     res.writeHead(404);res.end();return;
   }
   res.setHeader('Content-Type',types[name.split('.').pop()]);

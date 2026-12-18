@@ -61,21 +61,16 @@ async function run(){
       }
       switchTab('rally');
       for(const [cls,cfg] of Object.entries(RALLY_CLASSES_CFG)){
-        for(const equipment of [true,false]){
-          const pool=RALLY_SIGNS_DATA.filter(s=>s.pool.includes(POOL_KEY[cls])&&(equipment||!s.equip)&&(!cfg.noHalts||!HALT_SIGN_IDS.has(s.id)));
-          for(let i=0;i<50;i++){
-            const list=assembleCourse(pool,cls,cfg);
-            test(list.length>=cfg.min&&list.length<=cfg.max,cls+' length');
-            test(rallyOwnPool(list,cls).length>=cfg.minFromOwn,cls+' quota');
-            test(!checkSequence(list,cls).length,cls+' sequence');
-            const route=gridRoute(list.length,50,70);
-            test(list.every((s,j)=>corner(route,j+1)===s.hdg),cls+' angles');
-          }
-          rallyState.selectedClass=cls;
-          $('rally-opt-equipment').checked=equipment;
-          generateRallyCourse();
-          test($('rally-svg-map')&&!$('rally-output').querySelector('.rally-valid-err'),cls+' render');
-        }
+        showRallySample(cls);
+        const {points,ids}=rallySamples[cls],list=seq(ids);
+        test(list.length>=cfg.min&&list.length<=cfg.max,cls+' length');
+        test(points.length===list.length+2,cls+' route');
+        test(rallyOwnPool(list,cls).length>=cfg.minFromOwn,cls+' quota');
+        test(!checkSequence(list,cls).length,cls+' sequence');
+        const route=points.map(([rx,ry])=>({rx,ry}));
+        test(list.every((s,j)=>corner(route,j+1)===s.hdg),cls+' angles');
+        test(points.every(([x,y],i)=>points.slice(i+1).every(([u,v])=>Math.hypot(x-u,y-v)>=10)),cls+' spacing');
+        test($('rally-svg-map')&&document.querySelectorAll('.sample-layout li').length===list.length,cls+' render');
       }
       go('ranger5');$('Judge').click();$('pin').click();
     });
@@ -92,10 +87,12 @@ async function run(){
     await page.click('#example');
     await page.waitForSelector('#map-output svg');
     await page.locator('.tab').last().click();
-    await page.click('button[onclick="generateRallyCourse()"]');
+    await page.getByRole('button',{name:'Zoom 2',exact:true}).click();
+    assert.match(await page.innerText('#rally-output'),/Zoom 2/);
+    assert.equal(await page.getByText('Generate Course').count(),0);
     await page.waitForSelector('#rally-svg-map');
     assert.deepEqual(errors,[]);
-    console.log('Passed • both roles, 58 classes, 15 maps, scoring boundaries, 700 Rally drafts, offline reload and navigation');
+    console.log('Passed • both roles, 58 classes, 15 maps, scoring boundaries, 7 fixed Rally examples, offline reload and navigation');
   }finally{await browser.close()}
 }
 run().catch(e=>{console.error(e);process.exitCode=1}).finally(()=>server.close());

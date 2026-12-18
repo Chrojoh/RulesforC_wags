@@ -289,7 +289,7 @@ function showBrief(k){
     (r.series==='Grab Bag'?'<p>Check challenge names at briefing. The overview reverses 3E and 3F compared with the detailed descriptions.</p>':'')+
     (judge?'<details open><summary>Ring setup & briefing</summary><div class="checkgrid">'+tasks(r,q).map((t,i)=>'<label><input type="checkbox" data-check="'+k+i+'" '+(checks.has(k+i)?'checked':'')+'> '+t+'</label>').join('')+'</div><button id="resetchecks">Reset for next ring</button></details>':details('Before you enter',entryTips(r)))+
     (r.totalPts?details('Exercise diagrams & scoring · '+r.exercises.length,'<p>Sequence diagrams are schematic. Check the cited exercise and general deductions before scoring.</p>'+r.exercises.map(exerciseGuide).join('')):'')+
-    (r.minEx?'<button id="build">Review course</button>':'')+
+    (r.minEx?'<button id="build">View sample course</button>':'')+
     (!r.type?'<button id="example">View measured example</button><button id="faults">Faults & NQs</button>':'')+
     '<button id="sheet">Print quick sheet</button><div class="sources">'+citation(k)+'</div>';
   $('sheet').onclick=()=>{
@@ -306,7 +306,7 @@ function showBrief(k){
     $('example').onclick=()=>{Object.assign(mapsState,{series:r.series,classKey:k});initMapsPage();switchTab('maps');$('map-output').scrollIntoView()};
     $('faults').onclick=()=>{showScentFaults();b.scrollIntoView()};
   }
-  if(r.minEx)$('build').onclick=()=>{switchTab('rally');[...$('rally-class-btns').children].find(x=>x.textContent===r.name).click();$('review').querySelector('details').open=true};
+  if(r.minEx)$('build').onclick=()=>{showRallySample(r.name);switchTab('rally');$('page-rally').scrollIntoView()};
 }
 window.showBrief=showBrief;
 function entryTips(r){
@@ -411,7 +411,7 @@ $('lookup').oninput=()=>{
 const faultIndex=document.createElement('div');
 faultIndex.id='scentIndex';faultIndex.hidden=true;document.body.append(faultIndex);
 renderFaultsPanel();faultIndex.textContent=$('rules-panel').textContent;
-refresh();setupReview();
+refresh();
 const first=prefs.recent.find(k=>Object.hasOwn(CLASSES,k))||'patrol1';
 Object.assign(rulesState,{discipline:SERIES[CLASSES[first].series].discipline,series:CLASSES[first].series,classKey:first});
 initRulesPage();

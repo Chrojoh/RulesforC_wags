@@ -24,6 +24,16 @@
 #brief input[type=checkbox]{accent-color:#165949;width:19px;flex-shrink:0}
 .nonQualifying{color:#982f1b}
 #results{max-height:50vh;overflow:auto}
+#rally-output{padding:16px;font:15px/1.5 system-ui;color:#213749}
+#rally-output p{margin:6px 0 14px}
+.sample-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start}
+.sample-layout svg{width:100%;border:1px solid #cdc6b9;border-radius:8px}
+.sample-layout ol{padding-left:2em;margin:0}
+.sample-layout li{padding:4px 0;border-bottom:1px solid #e3ded6}
+.sample-layout b{color:#176554;margin-right:6px}
+.sample-layout li::marker{font-weight:700}
+@media screen and (max-width:700px){.sample-layout{grid-template-columns:1fr}}
+@media print{#sample-rules,#page-rally .selector-group{display:none}#rally-output{font-size:10pt}.sample-layout li{padding:2px 0}}
 #comparison{max-width:100%;overflow:auto}
 #comparison table{width:100%;border-collapse:collapse;font-size:14px}
 #comparison :is(th,td){padding:6px;text-align:left;border-bottom:1px solid #c6d8d2;min-width:85px}

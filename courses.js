@@ -6,60 +6,6 @@ const endsFront=new Set(['S14','S17','A15','A16','P5','P14','P15','R5']);
 const leaveNext=new Set(['A9','APR9','P9','R10','A15','A16','A17','A18','P14','P15','P16','P17','P18','R5']);
 const paceIds=new Set(['S18','S19','A8','P21']);
 
-// Shuffle whole sequences. A later turn must never split a leave from its recall.
-function assembleCourse(pool,cls,cfg,w=50,h=70){
-  const byId=new Map(pool.map(s=>[s.id,s]));
-  const own=new Set(rallyOwnPool(pool,cls));
-  const longer=Math.max(w,h),shorter=Math.min(w,h);
-  const cols=Math.max(3,Math.floor((longer-8)/10)+1);
-  const rows=Math.max(2,Math.floor((shorter-8)/10)+1);
-  const top=Math.max(cfg.min,Math.min(cfg.max,cols*rows-2));
-  const links=['S14 S15','S14 S16','S18 S20','S19 S20','A8 S20','A14 A17','A24 A18','PR7 A18','PR8 A17','PR7 P18','P21 S20','P5 P13'];
-  const blocks=links.map(t=>t.split(' ').map(id=>byId.get(id))).filter(a=>a.every(Boolean));
-  for(const s of pool){
-    if(s.hdg||s.front||s.isLeave||s.isRecall||endsFront.has(s.id)||paceIds.has(s.id)||['S20','R1','R21','A19','R17'].includes(s.id))continue;
-    blocks.push([s]);
-  }
-  for(let attempt=0;attempt<80;attempt++){
-    const target=cfg.min+Math.floor(Math.random()*(top-cfg.min+1));
-    const slots=Array(target).fill(null),used=new Set();
-    const route=gridRoute(target,w,h);
-    for(let i=1;i<=target;i++){
-      const turn=corner(route,i);
-      if(!turn)continue;
-      const pro=turn>0?'P2':'P1';
-      const sign=byId.has(pro)&&!used.has(pro)?byId.get(pro):byId.get(turn>0?'S1':'S2');
-      used.add(sign.id);slots[i-1]=sign;
-    }
-    let quota=cfg.minFromOwn-slots.filter(s=>own.has(s)).length;
-    const weight=b=>b.filter(s=>own.has(s)).length;
-    const ordered=rShuffle(blocks).sort((a,b)=>weight(b)-weight(a));
-    for(const b of ordered){
-      if(b.some(s=>used.has(s.id)&&!s.multi))continue;
-      if(quota<=0&&weight(b)&&cfg.minFromOwn)continue;
-      const candidates=slots.map((_,i)=>i).filter(i=>b.every((s,j)=>slots[i+j]===null));
-      if(!candidates.length)continue;
-      const pos=rShuffle(candidates)[0];
-      b.forEach((s,j)=>{slots[pos+j]=s;used.add(s.id)});
-      quota-=weight(b);
-    }
-    if(quota>0||slots.filter(s=>s?.stat).length>target/3)continue;
-    if(slots.includes(null)&&!byId.has('S25'))continue;
-    const result=slots.map(s=>({...s||byId.get('S25')}));
-    if(!checkSequence(result,cls).length)return result;
-  }
-  return [];
-}
-function gridRoute(n,w,h){
-  const alongX=n<=18?w<h:w>=h,major=alongX?w:h,minor=alongX?h:w;
-  const cols=Math.min(n<=18?4:n+2,Math.max(3,Math.floor((major-8)/10)+1));
-  const rows=Math.ceil((n+2)/cols);
-  return Array.from({length:n+2},(_,i)=>{
-    const row=Math.floor(i/cols),col=row%2?cols-1-i%cols:i%cols;
-    const u=4+col*(major-8)/(cols-1),v=rows===1?minor/2:4+row*(minor-8)/(rows-1);
-    return alongX?{rx:u,ry:v}:{rx:v,ry:u};
-  });
-}
 function corner(route,i){
   const [a,b,c]=route.slice(i-1,i+2);
   const x=b.rx-a.rx,y=b.ry-a.ry,u=c.rx-b.rx,v=c.ry-b.ry;
@@ -103,25 +49,81 @@ function checkSequence(list,cls){
   });
   return problems;
 }
-function setupReview(){
-  const box=document.getElementById('review');
-  box.innerHTML='<details><summary>Check a sign sequence</summary><p>Use the selected class. Enter IDs in order, e.g. S1 S22 S31. Append +R12 to an ARF switch, e.g. S11+R12. P3 also finds PR3. Omit Start and Finish.</p><textarea id="sequence" aria-label="Sign sequence"></textarea><button>Review signs</button><div role="status"></div></details>';
-  const input=box.querySelector('textarea'),out=box.querySelector('[role]');
-  input.oninput=()=>out.textContent='';
-  box.querySelector('button').onclick=()=>{
-    const cls=rallyState.selectedClass,cfg=RALLY_CLASSES_CFG[cls],list=[];
-    for(const token of input.value.trim().toUpperCase().split(/[ ,\n]+/)){
-      const id=token.replace(/\+R12$/,'').replace(/^P3$/,'PR3');
-      const s=RALLY_SIGNS_DATA.find(t=>t.id===id);
-      if(!s){out.textContent='Enter valid sign IDs. Check '+token;return}
-      list.push({...s,modifier:token.endsWith('+R12')});
-    }
-    const errors=checkSequence(list,cls);
-    const size=a=>a.reduce((n,s)=>n+(s.id==='R17'?4:1),0);
-    const own=size(rallyOwnPool(list.filter(s=>s.pool.includes(POOL_KEY[cls])&&!(cls==='Zoom 2'&&s.id==='A19')),cls));
-    if(size(list)<cfg.min||size(list)>cfg.max)errors.push('Need '+cfg.min+'–'+cfg.max+' exercises');
-    if(own<cfg.minFromOwn)errors.push('Class quota requires '+cfg.minFromOwn);
-    out.textContent=[cls+' · '+size(list)+' exercises · '+own+' class exercises',...errors,'Walk the course. Verify equipment, clearances, turn angles and joined signs.'].join('\n');
-  };
-  document.getElementById('rally-class-btns').addEventListener('click',()=>{out.textContent='';document.getElementById('rally-output').replaceChildren()});
+
+// Ordered locations in feet, including Start and Finish. Each centre crossing
+// is travel between stations, never an extra exercise.
+const rallySamples = {
+  'Starter': {
+    ids:'S32 S18 S20 S23 S11 S2 S33 S30 S33 S2 S19 S20 S24 S10 S1 S32 S21',
+    points:[[5,65],[5,55],[12.5,47.5],[20,40],[30,30],[37.5,22.5],[45,15],[35,5],[25,5],[15,5],[5,15],[12.5,22.5],[20,30],[30,40],[37.5,47.5],[45,55],[35,65],[25,65],[15,65]]
+  },
+  'Advanced': {
+    ids:'S33 A5 A21 S23 A22 S32 S6 A14 A18 S30 S1 S32 A23 A24 A17 S24 A1 S33 S21',
+    points:[[45,65],[45,55],[37.5,47.5],[30,40],[20,30],[12.5,22.5],[5,15],[5,5],[15,5],[25,5],[35,5],[45,5],[45,15],[37.5,22.5],[30,30],[20,40],[12.5,47.5],[5,55],[15,65],[25,65],[35,65]]
+  },
+  'Pro': {
+    ids:'S32 PR4 PR19 S23 PR20 S33 P1 S18 S20 PR6 S2 S33 PR7 P18 S24 P12 S32 P2 S19 S20',
+    points:[[5,65],[5,55],[12.5,47.5],[20,40],[30,30],[37.5,22.5],[45,15],[45,5],[35,5],[25,5],[15,5],[5,5],[5,15],[12.5,22.5],[20,30],[30,40],[37.5,47.5],[45,55],[45,65],[35,65],[25,65],[15,65]]
+  },
+  'ARF': {
+    ids:'S33 PR4 PR19 S23 PR20 S32 S1 PR7 A18 R2 S1 S32 PR8 A17 S24 PR6 S33 S2 PR3 S30',
+    points:[[45,65],[45,55],[37.5,47.5],[30,40],[20,30],[12.5,22.5],[5,15],[5,5],[15,5],[25,5],[35,5],[45,5],[45,15],[37.5,22.5],[30,30],[20,40],[12.5,47.5],[5,55],[5,65],[15,65],[25,65],[35,65]]
+  },
+  'Zoom 1': {
+    ids:'S32 S18 S20 S23 S21 S2 S33 S24 S33 S2 S19 S20 S22 S31 S1',
+    points:[[45,5],[45,15],[37.5,22.5],[30,30],[20,40],[12.5,47.5],[5,55],[15,65],[25,65],[35,65],[45,55],[37.5,47.5],[30,40],[20,30],[12.5,22.5],[5,15],[15,5]]
+  },
+  'Zoom 1.5': {
+    ids:'S33 A21 R2 A22 S23 S1 S32 PR3 S32 S1 A24 A17 S24 A23 S2 S33',
+    points:[[45,65],[45,55],[37.5,47.5],[30,40],[20,30],[12.5,22.5],[5,15],[15,5],[25,5],[35,5],[45,15],[37.5,22.5],[30,30],[20,40],[12.5,47.5],[5,55],[15,65],[25,65]]
+  },
+  'Zoom 2': {
+    ids:'S32 PR19 S18 S20 PR20 S33 P1 PR7 P18 PR4 S2 S33 PR6 S23 S19 S20 S32 P2 R2 S24',
+    points:[[45,5],[45,15],[37.5,22.5],[30,30],[20,40],[12.5,47.5],[5,55],[5,65],[15,65],[25,65],[35,65],[45,65],[45,55],[37.5,47.5],[30,40],[20,30],[12.5,22.5],[5,15],[5,5],[15,5],[25,5],[35,5]]
+  }
+};
+
+function showRallySample(cls){
+  const sample=rallySamples[cls];
+  const list=sample.ids.split(' ').map(id=>RALLY_SIGNS_DATA.find(s=>s.id===id));
+  const key=Object.keys(CLASSES).find(k=>CLASSES[k].type==='rally'&&CLASSES[k].name===cls);
+  const rule=CLASSES[key];
+  const pts=sample.points.map(([x,y])=>[10*x,10*y]);
+  const segments=pts.slice(1).map(([x,y],i)=>{
+    const [u,v]=pts[i],angle=Math.atan2(y-v,x-u)*180/Math.PI;
+    const segment='M'+u+' '+v+' L'+x+' '+y;
+    return '<path d="'+segment+'" stroke="#fffdf8" stroke-width="15"/>'+
+      '<path d="'+segment+'" stroke="#176554" stroke-width="5"/>'+
+      '<path transform="translate('+(u+.65*(x-u))+' '+(v+.65*(y-v))+') rotate('+angle+')" d="M-10 -9 L10 0 L-10 9 Z" fill="#176554"/>';
+  }).join('');
+  const markers=pts.map(([x,y],i)=>{
+    const end=i===pts.length-1,ex=list[i-1];
+    const color=!i?'#176554':end?'#993d22':'#213749';
+    return '<g transform="translate('+x+' '+y+')"><circle r="21" fill="'+color+'" stroke="white" stroke-width="3"/>'+
+      '<text y="7" fill="white" font-size="21">'+(!i?'S':end?'F':i)+'</text>'+
+      '<text y="40" font-size="17" fill="'+color+'" stroke="#fffdf8" paint-order="stroke" stroke-width="5">'+(ex?ex.id:end?'Finish':'Start')+'</text></g>';
+  }).join('');
+  const buttons=document.getElementById('rally-class-btns');
+  buttons.replaceChildren();
+  for(const name of Object.keys(rallySamples)){
+    const b=document.createElement('button');
+    b.className='btn'+(name===cls?' active-ral':'');
+    b.textContent=name;
+    b.setAttribute('aria-pressed',String(name===cls));
+    b.onclick=()=>showRallySample(name);
+    buttons.append(b);
+  }
+  document.getElementById('rally-output').innerHTML=`
+    <h2>${cls} · Sample course</h2>
+    <p>50 × 70 ft · ${list.length} exercises · ${rule.timeLimit}</p>
+    <p>Follow the arrows from S to F. Go straight across the centre both times. Turn only at the numbered exercises.</p>
+    <div class="sample-layout">
+      <svg id="rally-svg-map" role="img" aria-label="${cls} practice course. Follow the numbered list from Start to Finish." viewBox="0 0 500 700" font-family="system-ui" font-weight="700" text-anchor="middle">
+        <rect width="500" height="700" fill="#fffdf8"/>${segments}${markers}
+      </svg>
+      <ol>${list.map(s=>'<li><b>'+s.id+'</b> '+s.name+'</li>').join('')}</ol>
+    </div>
+    <p>Practice example · Check clearances and the actual trial briefing before walking a course.</p>
+    <button id="sample-rules" class="btn">View ${cls} rules</button>`;
+  document.getElementById('sample-rules').onclick=()=>go(key);
 }

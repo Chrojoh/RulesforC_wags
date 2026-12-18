@@ -42,14 +42,14 @@ For every Dasher diagram, allow four feet to the first group and between groups.
 | Zoom 1.5 | 15–20 | 6 | Zoom p. 2 |
 | Zoom 2 | 17–20 | 8 | Zoom p. 3 |
 
-The sign index covers 94 numbered choices and the unnumbered R12 modifier. Individual sign rows point to their exercise pages. The manual reviewer accepts P3 as an alias for PR3. A switch changes working side. The switch itself does not consume one of the four ARF right-side exercises. R1 requires the right side. R17 represents four moves. S22 and S31 are independent. Pace changes, front transitions, leave sequences and jump combinations receive separate checks.
+The sign index covers 94 numbered choices and the unnumbered R12 modifier. Individual sign rows point to their exercise pages. The sign search accepts P3 as an alias for PR3. A switch changes working side. The switch itself does not consume one of the four ARF right-side exercises. R1 requires the right side. R17 represents four moves. S22 and S31 are independent. Pace changes, front transitions, leave sequences and jump combinations receive separate checks.
 
-The automatic builder uses a subset of signs it can place on a rectangular route. Complex transitions can be checked separately by entering their IDs. The map checks distances between markers and warns about turns and equipment space. A warning within 13 feet of equipment is a local planning heuristic. A turn deviation above 10 degrees is a review prompt. Neither threshold is a C-WAGS deduction. Walk every draft to check equipment footprints, cone arrangements, joined signs, angle changes and available working room.
+Rally now shows seven fixed practice examples. Each uses a continuous crossing route with numbered exercises. The exercise list and diagram share the same ordered sign data. Check actual working room, equipment, transitions and sign placement on site.
 
 ### Items for official clarification
 
 - The ARF handbook lists shared PR exercises. The app includes those entries when counting the ARF minimum. Verify any contrary interpretation before accepting a disputed course.
-- The Zoom 2 sheet includes Table R11 in the right-side list while Zoom is moving work. The manual checker flags it for review. It is excluded from automatic generation. The app uses one right-side exercise before returning left or finishing.
+- The Zoom 2 sheet includes Table R11 in the right-side list while Zoom is moving work. The reference flags it for review. The sample omits it. The app uses one right-side exercise before returning left or finishing.
 - The Rally change summary contains two different table heights. The ARF R11 exercise description specifies eight inches and controls this reference.
 - The Games chapter on Colors uses other game names in its Zoom paragraph. The app maps levels 1, 2 and 3 to Zoom 1, 1.5 and 2 consistently with the surrounding Games sections.
 - The Grab Bag overview swaps 3E and 3F relative to the detailed pages 17–18. The app follows the detailed challenge names. The general Games area minimum is 900 sq ft. For planning, use the Grab Bag sheet's 30 by 30 ft minimum.
@@ -84,7 +84,7 @@ A regular Game and its Zoom version count as one Game for title diversity. Timin
 
 ## Verification and deployment
 
-Run `node tests/ringside.cjs` with Playwright available and Chrome installed. The test serves the working copy on a temporary loopback port. It checks 58 cards under both roles, 15 map renders, negative map cases, scoring boundaries, ARF and Zoom sequencing, 700 randomized draft checks, and a disconnected reload with saved preferences. The randomized checks use 50 by 70 feet. Additional manual checks used 320, 390, 820 and 1440 pixel viewport widths. Letter print previews covered representative cards in both roles and a Scent comparison.
+Run `node tests/ringside.cjs` with Playwright available and Chrome installed. The test serves the working copy on a temporary loopback port. It checks 58 cards under both roles, 15 map renders, negative map cases, scoring boundaries, ARF and Zoom sequencing, seven fixed Rally sample checks, and a disconnected reload with saved preferences. The Rally examples use 50 by 70 feet. Additional manual checks used 320, 390, 820 and 1440 pixel viewport widths. Letter print previews covered representative cards in both roles and a Scent comparison.
 
 Deploy index.html, sw.js, manifest.json, both icons, courses.js, maps.js, ringside.js and ringside.css together. Increment the cache version in sw.js and the matching installation status check when releasing changed assets. Installation and automatic updates require a hosted secure origin or localhost. Opening index.html directly is a local preview. No deployment or external publication is part of the local review build.
 

@@ -63,6 +63,14 @@ async function run(){
       }
       go('rallyAdvanced');
       $('Judge').click();
+      document.querySelector('#brief [data-check]').click();
+      go('ranger5');
+      document.querySelector('#brief [data-check]').click();
+      test($('resetchecks').textContent==='Clear Setup Checklist','checklist label');
+      $('resetchecks').click();
+      test(!document.querySelector('#brief [data-check]:checked'),'current checklist cleared');
+      go('rallyAdvanced');
+      test(document.querySelector('#brief [data-check]').checked,'other checklist retained');
       showRallySample('Starter');
       document.querySelectorAll('.tab')[2].click();
       test($('rally-output').innerText.includes('Cynthia Sweet'),'Advanced tab from judge rules');

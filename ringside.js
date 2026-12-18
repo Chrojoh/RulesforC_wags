@@ -287,7 +287,7 @@ function showBrief(k){
     (r.zoom?'<p>Use '+r.rallyEquiv+' exercises. Confirm the Zoom variation at briefing.</p>':'')+
     (r.name==='Zoom 2'?details('Conditional signs and side changes',ruling(rulings.find(a=>a[2].startsWith('Zoom 2')))):'')+
     (r.series==='Grab Bag'?'<p>Check challenge names at briefing. The overview reverses 3E and 3F compared with the detailed descriptions.</p>':'')+
-    (judge?'<details open><summary>Ring setup & briefing</summary><div class="checkgrid">'+tasks(r,q).map((t,i)=>'<label><input type="checkbox" data-check="'+k+i+'" '+(checks.has(k+i)?'checked':'')+'> '+t+'</label>').join('')+'</div><button id="resetchecks">Reset for next ring</button></details>':details('Before you enter',entryTips(r)))+
+    (judge?'<details open><summary>Ring setup & briefing</summary><div class="checkgrid">'+tasks(r,q).map((t,i)=>'<label><input type="checkbox" data-check="'+k+i+'" '+(checks.has(k+i)?'checked':'')+'> '+t+'</label>').join('')+'</div><button id="resetchecks">Clear Setup Checklist</button></details>':details('Before you enter',entryTips(r)))+
     (r.totalPts?details('Exercise diagrams & scoring · '+r.exercises.length,'<p>Sequence diagrams are schematic. Check the cited exercise and general deductions before scoring.</p>'+r.exercises.map(exerciseGuide).join('')):'')+
     (r.minEx?'<button id="build">View sample course</button>':'')+
     (!r.type?'<button id="example">View measured example</button><button id="faults">Faults & NQs</button>':'')+

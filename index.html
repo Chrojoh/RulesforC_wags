@@ -3189,8 +3189,8 @@ async function inspect(){
  let entries=0,matching=false;
  if('caches'in window){
    const names=await caches.keys();
-   if(names.includes('cwags-rules-offline-v12')){
-     const cache=await caches.open('cwags-rules-offline-v12');
+   if(names.includes('cwags-rules-offline-v13')){
+     const cache=await caches.open('cwags-rules-offline-v13');
      const assets=['index.html','maps.js','courses.js','ringside.js','ringside.css'];
      const found=await Promise.all(assets.map(path=>cache.match(new URL(path,location.href))));
      entries=found.filter(Boolean).length;matching=entries===assets.length;

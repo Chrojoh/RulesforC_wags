@@ -7,7 +7,7 @@ const assert=require('node:assert/strict');
 const types={js:'text/javascript',css:'text/css',html:'text/html',png:'image/png',json:'application/json'};
 const server=http.createServer((req,res)=>{
   const name=req.url.split('?')[0].split('/').pop()||'index.html';
-  if(!/^(index\.html|(courses|maps|sw|ringside)\.js|ringside\.css|icon-(180|192|512)\.png|manifest\.json)$/.test(name)){
+  if(!/^(index\.html|(courses|maps|sw|ringside)\.js|ringside\.css|rules-(180|192|512)\.png|manifest\.json)$/.test(name)){
     res.writeHead(404);res.end();return;
   }
   res.setHeader('Content-Type',types[name.split('.').pop()]);
@@ -24,6 +24,8 @@ async function run(){
     await page.waitForFunction(()=>navigator.serviceWorker.controller);
     await page.evaluate(()=>{
       const test=(ok,msg)=>{if(!ok)throw Error(msg)};
+      test(document.querySelector('link[rel=apple-touch-icon]').href.endsWith('/rules-180.png'),'Rules Apple icon');
+      test(document.querySelector('meta[name=apple-mobile-web-app-title]').content==='C-WAGS Rules','Apple label');
       test(Object.keys(CLASSES).length===58,'58 cards');
       test(scoring.length===37,'37 exercises');
       test(Object.keys(signPages).length===95,'95 signs / modifier');

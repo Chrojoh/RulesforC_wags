@@ -1,13 +1,13 @@
 // C-WAGS Rules Reference — standalone, offline-first app shell
-const CACHE_NAME = "cwags-rules-offline-v11";
+const CACHE_NAME = "cwags-rules-offline-v12";
 const APP_ROOT = new URL("./", self.registration.scope);
 const APP_URL = new URL("index.html", APP_ROOT);
 const OPTIONAL_FILES = [
   new URL("./", APP_ROOT).href,
   new URL("manifest.json", APP_ROOT).href,
-  new URL("icon-180.png?v=9", APP_ROOT).href,
-  new URL("icon-192.png?v=9", APP_ROOT).href,
-  new URL("icon-512.png?v=9", APP_ROOT).href
+  new URL("rules-180.png", APP_ROOT).href,
+  new URL("rules-192.png", APP_ROOT).href,
+  new URL("rules-512.png", APP_ROOT).href
 ];
 
 self.addEventListener("install", event => {

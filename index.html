@@ -5,10 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>C-WAGS Rules Reference — Scent, Rally, Obedience & Games</title>
 <link rel="manifest" href="manifest.json">
-<link rel="apple-touch-icon" sizes="180x180" href="icon-180.png?v=9">
-<link rel="icon" sizes="192x192" href="icon-192.png?v=9">
+<link rel="apple-touch-icon" sizes="180x180" href="rules-180.png">
+<link rel="icon" sizes="192x192" href="rules-192.png">
 <meta name="theme-color" content="#1a1a1a">
 <meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="C-WAGS Rules">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <script>
@@ -3188,8 +3189,8 @@ async function inspect(){
  let entries=0,matching=false;
  if('caches'in window){
    const names=await caches.keys();
-   if(names.includes('cwags-rules-offline-v11')){
-     const cache=await caches.open('cwags-rules-offline-v11');
+   if(names.includes('cwags-rules-offline-v12')){
+     const cache=await caches.open('cwags-rules-offline-v12');
      const assets=['index.html','maps.js','courses.js','ringside.js','ringside.css'];
      const found=await Promise.all(assets.map(path=>cache.match(new URL(path,location.href))));
      entries=found.filter(Boolean).length;matching=entries===assets.length;

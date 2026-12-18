@@ -73,6 +73,7 @@ async function run(){
         test(list.length>=cfg.min&&list.length<=cfg.max,cls+' length');
         if(cls==='Advanced'){
           test(list.length===18 && rallySamples[cls].cones.length===7,'Advanced archive');
+          test(document.querySelector('#rally-svg-map path[stroke-dasharray]').getAttribute('d')===rallySamples.Advanced.secondWeave,'Second weave dashed');
           const dots=document.querySelectorAll('#rally-svg-map g');
           test(dots.length===18 && document.querySelectorAll('.archive-layout li').length===18,'Advanced render');
           document.querySelectorAll('.archive-layout li button')[15].click();

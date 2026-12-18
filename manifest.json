@@ -2,10 +2,10 @@
   "name": "C-WAGS Rules Reference",
   "short_name": "C-WAGS",
   "description": "C-WAGS Scent, Rally, Obedience & Games rules reference",
-  "start_url": "/RulesforC_wags/",
-  "scope": "/RulesforC_wags/",
+  "start_url": "./",
+  "scope": "./",
   "display": "standalone",
-  "orientation": "portrait",
+  "orientation": "any",
   "background_color": "#1a1a1a",
   "theme_color": "#1a1a1a",
   "icons": [

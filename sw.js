@@ -1,5 +1,5 @@
 // C-WAGS Rules Reference — standalone, offline-first app shell
-const CACHE_NAME = "cwags-rules-offline-v4";
+const CACHE_NAME = "cwags-rules-offline-v5";
 const APP_ROOT = new URL("./", self.registration.scope);
 const APP_URL = new URL("index.html", APP_ROOT);
 const OPTIONAL_FILES = [
@@ -19,6 +19,9 @@ self.addEventListener("install", event => {
     const appResponse = await fetch(new Request(APP_URL.href, { cache: "reload" }));
     if (!appResponse.ok) throw new Error("Unable to cache the C-WAGS app shell.");
     await cache.put(APP_URL.href, appResponse);
+    await cache.addAll(["maps.js","courses.js","ringside.js","ringside.css"].map(
+      name => new Request(new URL(name, APP_ROOT), {cache:"reload"})
+    ));
 
     // These supporting files are useful but must not block app installation.
     await Promise.all(OPTIONAL_FILES.map(async url => {

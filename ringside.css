@@ -1,0 +1,60 @@
+#desk,#brief,#review,.map-note{font:15px/1.5 system-ui,sans-serif;color:#252c2c;overflow-wrap:anywhere}
+#desk,#brief,#review{max-width:1052px;margin:12px auto;padding:15px;background:#fffdf8;border:1px solid #d6d6cb;border-radius:14px}
+#brief{border-top:4px solid #176554;scroll-margin:12px}
+.deskline,.facts,.route,.sources{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.deskline small{flex:1;font-weight:750;letter-spacing:.12em;color:#176554}
+#brief h2{font-size:24px;line-height:1.2;margin:4px 0 12px}
+:is(#desk,#brief,#review) :is(input,button,textarea,select){font:inherit;color:#143e35;padding:8px 11px;border:1px solid #b5c6bf;border-radius:9px;background:white;min-height:42px;max-width:100%}
+:is(#desk,#brief,#review) button{cursor:pointer;font-weight:600;margin:2px}
+:is(#desk,#brief,#review) button:is(:hover,[aria-pressed=true]){background:#175d50;color:white}
+#lookup{flex:1 1 210px;min-width:0}
+#sequence{width:100%;min-height:90px}
+#review [role]{white-space:pre-line}
+#desk :is(#len,#wid){width:90px}
+.tools{display:flex;flex-wrap:wrap;gap:0 16px;margin-top:6px}
+.tools>details[open]{flex:1 0 100%;min-width:0}
+:is(#desk,#brief,#review) summary{cursor:pointer;font-weight:650;padding:10px 2px;color:#285d52}
+:is(#desk,#brief) a{display:inline-block;color:#155977;padding:7px 10px 7px 0;font-size:14px}
+:is(#desk,#brief) p{margin:7px 0}
+:is(#desk,#brief) :is(article,details details){padding:8px;border-top:1px solid #ddd}
+.facts span,.route span{background:#e5f2ed;padding:6px 9px;border-radius:6px;color:#104c41;font-weight:600}
+.route span{background:#f7e9c9;color:#654310}
+.checkgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:4px}
+.checkgrid label{display:flex;align-items:center;gap:8px;background:#f6f4ec;padding:0 8px}
+#brief input[type=checkbox]{accent-color:#165949;width:19px;flex-shrink:0}
+.nonQualifying{color:#982f1b}
+#results{max-height:50vh;overflow:auto}
+#comparison{max-width:100%;overflow:auto}
+#comparison table{width:100%;border-collapse:collapse;font-size:14px}
+#comparison :is(th,td){padding:6px;text-align:left;border-bottom:1px solid #c6d8d2;min-width:85px}
+#comparison th{background:#e5f2ed}
+.tabs .tab{background:transparent;border:0;border-bottom:3px solid transparent;font-size:13px;min-height:44px;letter-spacing:.04em}
+.tabs .tab.active{color:#145546;border-bottom-color:#145546;background:#e5f2ed}
+#rules-panel a{color:#155977;font:13px/1.8 system-ui}
+#rules-panel .card-body [style*="font-size:11px"],#rules-panel .card-body [style*="font-size:12px"]{font-size:14px!important;line-height:1.5!important}
+.large-type :is(#desk,#brief,.page,.page div,.page span,.page button,#desk a,#brief a){font-size:18px!important;line-height:1.5!important}
+@media(max-width:700px){
+ #desk,#brief,#review{padding:10px;margin:8px}
+ .tabs{padding:0 4px;flex-wrap:wrap}
+ .tabs .tab{white-space:normal;flex:1;padding:10px 4px;text-align:center;min-width:0}
+ .page.active{padding:8px}
+ .page *{overflow-wrap:anywhere;min-width:0}
+ .page .btn{min-height:42px;white-space:normal}
+ .page .map-layout,.page .rally-output-cols{display:block}
+ .map-wrap{overflow:auto}
+}
+@media print{
+ .compareprint .header,.compareprint .page,.compareprint #desk>:not(.tools),.compareprint .tools>details:not(:has(#comparison)),.compareprint .tools>details>:not(#comparison){display:none!important}
+ .compareprint #desk,.compareprint .tools,.compareprint #comparison{display:block!important;border:none;padding:0;margin:0;overflow:visible}
+ .compareprint #comparison :is(table,button,td,th){font-size:9pt;padding:2px;min-height:0;border:0}
+ .compareprint #comparison tr{break-inside:avoid;border-bottom:1px solid silver}
+ .quickprint #rules-panel,.quickprint .selector-group,.quickprint .header,.quickprint #brief>details:has(.route){display:none!important}
+ .quickprint #brief,.quickprint #brief *{font-size:11pt!important;line-height:1.23!important}
+ .quickprint #brief h2{font-size:18pt!important}
+ .quickprint #brief .checkgrid{grid-template-columns:1fr 1fr}
+ .quickprint #brief input[type=checkbox]{min-height:20px}
+ #brief summary{list-style:none}
+ #desk,.tabs,#brief button,.page:not(.active),#review,.pwa-tools,header,.btn-row{display:none!important}
+ #brief,.page.active{margin:0;padding:0;border:none}
+ #brief details details,.checkgrid label,.card-header,.rule-row{break-inside:avoid}
+}

@@ -59,7 +59,14 @@ async function run(){
           }
         }
       }
-      switchTab('rally');
+      go('rallyAdvanced');
+      $('Judge').click();
+      showRallySample('Starter');
+      document.querySelectorAll('.tab')[2].click();
+      test($('rally-output').innerText.includes('Cynthia Sweet'),'Advanced tab from judge rules');
+      switchTab('rules');
+      $('build').click();
+      test($('rally-output').innerText.includes('Cynthia Sweet'),'Advanced sample button');
       for(const [cls,cfg] of Object.entries(RALLY_CLASSES_CFG)){
         showRallySample(cls);
         const {points,ids}=rallySamples[cls],list=seq(ids);

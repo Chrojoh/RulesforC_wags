@@ -306,7 +306,7 @@ function showBrief(k){
     $('example').onclick=()=>{Object.assign(mapsState,{series:r.series,classKey:k});initMapsPage();switchTab('maps');$('map-output').scrollIntoView()};
     $('faults').onclick=()=>{showScentFaults();b.scrollIntoView()};
   }
-  if(r.minEx)$('build').onclick=()=>{showRallySample(r.name);switchTab('rally');$('page-rally').scrollIntoView()};
+  if(r.minEx)$('build').onclick=()=>{switchTab('rally');$('page-rally').scrollIntoView()};
 }
 window.showBrief=showBrief;
 function entryTips(r){

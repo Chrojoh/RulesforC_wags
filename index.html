@@ -1105,6 +1105,10 @@ let mapsState  = { discipline:"Scent", series:"Detective", classKey:"patrol1" };
 
 // ── TAB SWITCH ───────────────────────────────────────────────
 function switchTab(name) {
+  if(name==='rally' && !document.getElementById('page-rally').classList.contains('active')){
+    const selected=CLASSES[rulesState.classKey];
+    if(selected?.type==='rally' && rallySamples[selected.name])showRallySample(selected.name);
+  }
   document.querySelectorAll('.tab').forEach((t,i)=>{
     t.classList.toggle('active',
       (i===0&&name==='rules')||(i===1&&name==='maps')||(i===2&&name==='rally'));
@@ -3105,7 +3109,7 @@ function renderGrabBagRules(rule, color, panel) {
   </div>`;
 }
 
-showRallySample("Starter");
+showRallySample("Advanced");
 
 // ── PWA Install prompt ────────────────────────────────────────────────────────
 let _pwaPrompt = null;
@@ -3151,6 +3155,15 @@ window.addEventListener('appinstalled', () => {
 });
 </script>
 <script src="ringside.js"></script>
+<script>
+function openAdvancedMap(){
+  if(location.hash!=='#rally-advanced')return;
+  go('rallyAdvanced');
+  switchTab('rally');
+}
+window.addEventListener('hashchange',openAdvancedMap);
+openAdvancedMap();
+</script>
 <script id="pwa-tools-script">
 (()=>{'use strict';
 const $=id=>document.getElementById(id), install=$('pwa-install'), check=$('pwa-check'), status=$('pwa-status'), details=$('pwa-details'), help=$('pwa-help');
@@ -3173,8 +3186,8 @@ async function inspect(){
  let entries=0,matching=false;
  if('caches'in window){
    const names=await caches.keys();
-   if(names.includes('cwags-rules-offline-v7')){
-     const cache=await caches.open('cwags-rules-offline-v7');
+   if(names.includes('cwags-rules-offline-v8')){
+     const cache=await caches.open('cwags-rules-offline-v8');
      const assets=['index.html','maps.js','courses.js','ringside.js','ringside.css'];
      const found=await Promise.all(assets.map(path=>cache.match(new URL(path,location.href))));
      entries=found.filter(Boolean).length;matching=entries===assets.length;

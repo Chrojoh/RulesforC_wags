@@ -68,3 +68,10 @@
  #brief,.page.active{margin:0;padding:0;border:none}
  #brief details details,.checkgrid label,.card-header,.rule-row{break-inside:avoid}
 }
+.archive-ring{overflow:auto;min-width:0}
+.archive-layout g{cursor:pointer}
+.archive-layout g[aria-pressed=true] circle,.archive-layout g:focus circle{fill:#a13f14;stroke:#ffce74;stroke-width:4}
+.archive-layout li button{background:transparent;border:0;color:inherit;font:inherit;text-align:left;padding:5px;width:100%;cursor:pointer}
+.archive-layout li button[aria-pressed=true]{background:#ffe5c2;color:#673114}
+@media screen{.archive-ring.large svg{width:850px;max-width:none}}
+@media print{.archive-tools,#station-caption{display:none}.archive-layout li button{padding:0}.archive-ring{overflow:visible}}

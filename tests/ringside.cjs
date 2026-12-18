@@ -64,6 +64,17 @@ async function run(){
         showRallySample(cls);
         const {points,ids}=rallySamples[cls],list=seq(ids);
         test(list.length>=cfg.min&&list.length<=cfg.max,cls+' length');
+        if(cls==='Advanced'){
+          test(list.length===18 && rallySamples[cls].cones.length===7,'Advanced archive');
+          const dots=document.querySelectorAll('#rally-svg-map g');
+          test(dots.length===18 && document.querySelectorAll('.archive-layout li').length===18,'Advanced render');
+          document.querySelectorAll('.archive-layout li button')[15].click();
+          test(dots[15].getAttribute('aria-pressed')==='true','Joined station selection');
+          $('map-size').click();
+          test(document.body.scrollWidth<=innerWidth,'Advanced overflow');
+          $('map-size').click();
+          continue;
+        }
         test(points.length===list.length+2,cls+' route');
         test(rallyOwnPool(list,cls).length>=cfg.minFromOwn,cls+' quota');
         test(!checkSequence(list,cls).length,cls+' sequence');

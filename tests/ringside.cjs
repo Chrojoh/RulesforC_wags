@@ -49,6 +49,16 @@ async function run(){
       test(rallyOwnPool(seq('PR3 PR4 PR6 PR7 PR8 PR19 PR20 PR22'),'ARF').length===8,'ARF');
       for(const mode of ['Judge','Competitor']){
         $(mode).click();
+        go('team1');
+        const seriesNames=()=>Array.from(document.querySelectorAll('#series-btns-rules button'),b=>b.textContent.trim());
+        test(seriesNames().join('|')==='Black Jack|Colors|Pairs|Team|Grab Bag','Games series '+seriesNames());
+        $('game-variation').click();
+        test(rulesState.classKey==='zteam1' && rulesState.series==='Team' && !seriesNames().some(n=>n.includes('Zoom')),'Team variation');
+        $('game-variation').click();
+        test(rulesState.classKey==='team1','return to Team');
+        go('zoomOne');
+        test(rulesState.discipline==='Rally' && seriesNames().includes('Zoom') && SERIES.Zoom.classes.length===3,'Rally Zoom');
+
         for(const [k,r] of Object.entries(CLASSES)){
           go(k);
           test($('brief').innerText.includes(r.name),k);

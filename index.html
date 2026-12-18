@@ -1175,7 +1175,7 @@ function buildClassBtns(containerId, stateName, onSelect) {
   const meta=SERIES[s];
   meta.classes.forEach(k=>{
     const btn=document.createElement('button');
-    btn.className='btn'+(window[stateName].classKey===k?' '+meta.activeClass:'');
+    btn.className='btn'+((window[stateName].classKey===k||CLASSES[window[stateName].classKey]?.baseClass===k)?' '+meta.activeClass:'');
     btn.textContent=CLASSES[k].name; btn.title=CLASSES[k].code;
     btn.onclick=()=>{ window[stateName].classKey=k; onSelect(k); buildClassBtns(containerId,stateName,onSelect); };
     container.appendChild(btn);
@@ -3189,8 +3189,8 @@ async function inspect(){
  let entries=0,matching=false;
  if('caches'in window){
    const names=await caches.keys();
-   if(names.includes('cwags-rules-offline-v13')){
-     const cache=await caches.open('cwags-rules-offline-v13');
+   if(names.includes('cwags-rules-offline-v14')){
+     const cache=await caches.open('cwags-rules-offline-v14');
      const assets=['index.html','maps.js','courses.js','ringside.js','ringside.css'];
      const found=await Promise.all(assets.map(path=>cache.match(new URL(path,location.href))));
      entries=found.filter(Boolean).length;matching=entries===assets.length;

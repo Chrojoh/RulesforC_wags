@@ -206,13 +206,9 @@ function citation(k){
 }
 for(const [key,r] of Object.entries(CLASSES)){
   if(r.type!=='games'||r.challenges||key.endsWith('4'))continue;
-  const series='Zoom '+r.series;
-  if(!SERIES[series]){
-    DISCIPLINES.Games.series.push(series);
-    SERIES[series]={...SERIES[r.series],classes:[]};
-  }
-  SERIES[series].classes.push('z'+key);
-  CLASSES['z'+key]={...r,zoom:true,series,timeLimit:120,overtimeNQ:180,rallyEquiv:['Zoom 1','Zoom 1.5','Zoom 2'][key.slice(-1)-1]};
+  // Keep existing variation keys for saved pins and recent classes.
+  CLASSES['z'+key]={...r,zoom:true,baseClass:key,name:r.name+' · Zoom variation',timeLimit:120,overtimeNQ:180,rallyEquiv:['Zoom 1','Zoom 1.5','Zoom 2'][key.slice(-1)-1]};
+
 }
 let n=0;
 for(const r of Object.values(CLASSES))if(r.type==='obedience')for(const ex of r.exercises)ex.score=scoring[n++];
@@ -284,6 +280,7 @@ function showBrief(k){
   b.innerHTML='<div class="deskline"><small>'+prefs.mode.toUpperCase()+' / '+r.series+'</small><button id="pin">'+(prefs.pins.includes(k)?'★ Unpin':'☆ Pin')+'</button></div><h2>'+r.name+'</h2>'+
     '<div class="facts">'+[q.ring,q.time,q.leash].filter(Boolean).map(t=>'<span>'+t+'</span>').join('')+'</div><p><b>Qualify</b> · '+q.goal+'</p><p>'+notes+'</p>'+
     (r.prerequisites?'<p>Entry · '+r.prerequisites+' Check FEO exceptions.</p>':'')+
+    (r.zoom||CLASSES['z'+k]?'<button id="game-variation">'+(r.zoom?'View standard rules':'View Zoom variation')+'</button>':'')+
     (r.zoom?'<p>Use '+r.rallyEquiv+' exercises. Confirm the Zoom variation at briefing.</p>':'')+
     (r.name==='Zoom 2'?details('Conditional signs and side changes',ruling(rulings.find(a=>a[2].startsWith('Zoom 2')))):'')+
     (r.series==='Grab Bag'?'<p>Check challenge names at briefing. The overview reverses 3E and 3F compared with the detailed descriptions.</p>':'')+
@@ -299,6 +296,7 @@ function showBrief(k){
     window.addEventListener('afterprint',()=>{document.body.classList.remove('quickprint');sections.forEach(d=>d.open=false)},{once:true});
     window.print();
   };
+  if($('game-variation'))$('game-variation').onclick=()=>go(r.baseClass||'z'+k);
   $('pin').onclick=()=>{prefs.pins=prefs.pins.includes(k)?prefs.pins.filter(x=>x!==k):[k,...prefs.pins];showBrief(k)};
   b.onchange=e=>{const x=e.target;if(x.dataset.check)checks[x.checked?'add':'delete'](x.dataset.check)};
   if(judge)$('resetchecks').onclick=()=>{b.querySelectorAll('[data-check]').forEach(x=>checks.delete(x.dataset.check));showBrief(k)};

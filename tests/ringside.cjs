@@ -62,6 +62,12 @@ async function run(){
         for(const [k,r] of Object.entries(CLASSES)){
           go(k);
           test($('brief').innerText.includes(r.name),k);
+          if(mode==='Judge'){
+            const items=Array.from(document.querySelectorAll('#brief .checkgrid label'),el=>el.textContent.trim());
+            test(items.length && !items.some(t=>/^(none required|\d+[–\d]* *(ft|in|sq ft|min)?)$/i.test(t)),k+' unlabeled checklist value');
+            if(r.minDistItems==='None required')test(items.includes('Search items — No minimum spacing required'),k+' item spacing');
+            if(k==='superSleuth4')test(items.some(t=>t.startsWith('Distraction to hide — 4 ft')) && items.includes('Hide height — 48 in maximum'),'Super Sleuth measurements');
+          }
           test(!/undefined|NaN/.test($('page-rules').innerText),k+' missing data');
           test(document.body.scrollWidth<=innerWidth,k+' page overflow');
           if(!r.type){

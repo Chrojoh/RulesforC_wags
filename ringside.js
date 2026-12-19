@@ -241,22 +241,29 @@ function quick(r){
   return {ring,time,leash,goal};
 }
 function tasks(r,q){
-  const list=[q.ring,q.leash,q.time,'Verify footing, boundaries and gate','Confirm approvals and score sheets'];
+  const space=r.groups?q.ring+' items per group':
+    r.handlerDistFt?'Search layout — '+q.ring:(r.type?'Ring area — ':'Search area — ')+q.ring;
+  const list=[space,'Leash — '+q.leash,q.time&&'Time limit — '+q.time,'Verify footing, boundaries and gate','Confirm approvals and score sheets'];
   if(!r.type){
     const {min,max}=r.itemCount;
     list.push(min+(max===min?'':max?'–'+max:'+')+' items or locations',
-      (r.hides||'1–4 unknown')+' hides · '+r.scents.join(' / '),r.heightMax,r.minDistItems,
+      (r.hides||'1–4 unknown')+(r.hides===1?' hide · ':' hides · ')+r.scents.join(' / '),
+      r.heightMax&&'Hide height — '+r.heightMax,
+      r.minDistItems==='None required'?'Search items — No minimum spacing required':
+        r.minDistItems&&'Item spacing — '+r.minDistItems,
       r.minDistDiffScents&&'Different odors ≥ '+r.minDistDiffScents,r.minDistSameScents&&'Same odor ≥ '+r.minDistSameScents,
-      r.distractions+' distractions',r.minDistDistraction,r.handlerArea,
+      r.distractions+(r.distractions===1?' distraction':' distractions'),
+      r.minDistDistraction&&'Distraction to hide — '+r.minDistDistraction,
+      r.handlerArea&&'Handler position — '+r.handlerArea,
       r.groups&&'Measure start line and each group gap at 4 ft',r.offLeash&&'Secure enclosure • 42 in minimum outdoors',
       ...r.specialRules.filter(t=>/Must include|group[s]? ×|perimeter line|under.*chair|chairs\/stools/i.test(t)),
       'Check class challenges and accessibility','Fresh locations, spare items and separate odor tools',
-      'Allow ≥10 minutes after placement','Brief exclusions, line, timer and alert procedure',r.groups?'No warning':'Plan courtesy 30-second warning');
+      'Allow ≥10 minutes after placement','Brief exclusions, line, timer and alert procedure',r.groups?'No time warning':'Plan courtesy 30-second warning');
   }
-  else if(r.minEx)list.push(r.minEx+'–'+r.maxEx+' exercises',r.minFromOwn&&r.minFromOwn+' from this class','Verify permitted signs and repetitions','Mark joins, turns, distances and clear approach paths','Measure jumps, cones and equipment','Brief sign exceptions and allow 10-minute walkthrough','Assign timer and table steward');
+  else if(r.minEx)list.push(r.minEx+'–'+r.maxEx+' exercises',r.minFromOwn&&'At least '+r.minFromOwn+' exercises from this class','Verify permitted signs and repetitions','Mark joins, turns, distances and clear approach paths','Measure jumps, cones and equipment','Brief sign exceptions and allow 10-minute walkthrough','Assign timer and table steward');
   else if(r.totalPts)list.push(...r.exercises.map(e=>e.name+' · '+e.score.path.replaceAll('|',' → ')),'Brief order, transitions and steward assignments');
   else if(r.challenges)list.push('Plan 30 × 30 ft per Grab Bag sheet','Choose three and stage props in order','Demonstrate each variation','Reset between teams. A foul does not reset time');
-  else list.push(r.rallyEquiv,r.exercises,(r.game==='blackjack'?7:4)+' from corresponding class per course',({team:'Honor spots ≥15 ft apart and clear of travel. Provide leash holders.',pairs:'Remove jumps. Allow two dogs abreast.',colors:'Balance both courses. Confirm color before start.',blackjack:'Mark point values and the 11-point exercise.'})[r.game],'Brief start, finish, overtime and scoring');
+  else list.push('Corresponding Rally class — '+r.rallyEquiv,'Exercises — '+r.exercises,(r.game==='blackjack'?7:4)+' exercises from the corresponding class per course',({team:'Honor spots ≥15 ft apart and clear of travel. Provide leash holders.',pairs:'Remove jumps. Allow two dogs abreast.',colors:'Balance both courses. Confirm color before start.',blackjack:'Mark point values and the 11-point exercise.'})[r.game],'Brief start, finish, overtime and scoring');
   return list.filter(Boolean);
 }
 function exerciseGuide(ex){

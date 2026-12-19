@@ -79,6 +79,17 @@ async function run(){
       }
       go('rallyAdvanced');
       $('Judge').click();
+      go('superSleuth4');
+      const choices=()=>document.querySelectorAll('.setup-options input');
+      test(document.querySelector('.setup-options legend').textContent==='Must include at least 2 challenges' && choices().length===8,'Super Sleuth choices');
+      choices()[0].click();choices()[7].click();
+      go('ranger5');
+      test(choices().length===4 && document.querySelector('.setup-options legend').textContent==='Must include 1 challenge','Ranger choices');
+      go('superSleuth4');
+      test(choices()[0].checked && choices()[7].checked && !choices()[1].checked,'independent choices');
+      $('resetchecks').click();
+      test(!document.querySelector('.setup-options :checked'),'clear challenges');
+      go('rallyAdvanced');
       document.querySelector('#brief [data-check]').click();
       go('ranger5');
       document.querySelector('#brief [data-check]').click();

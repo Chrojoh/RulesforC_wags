@@ -83,3 +83,7 @@
 .source-index a,.nested-courses a{display:inline-block;padding:8px;color:#165c59}
 .nested-courses button[aria-pressed=true]{background:#176554;color:white}
 @media print{.sample-picker,.nested-courses,.source-index{display:none!important}.archive-layout{break-inside:avoid}.archive-layout li{break-inside:avoid}.archive-layout svg{max-height:165mm}}
+.checkgrid .setup-options{grid-column:1/-1;min-width:0;margin:10px 0;padding:6px;border:1px solid #93b6aa;border-radius:8px;break-inside:avoid}
+.setup-options legend{padding:0 6px;font-weight:700;color:#165949}
+.checkgrid .setup-options label{margin:3px 0;background:#eef6f2}
+@media screen{.checkgrid .setup-options label{min-height:42px}}

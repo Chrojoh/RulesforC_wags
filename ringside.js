@@ -273,6 +273,21 @@ function exerciseGuide(ex){
     ['minor','major','nonQualifying'].filter(k=>d[k]?.length).map(k=>'<p class="'+k+'"><b>'+({minor:'Deduction examples',major:'Major',nonQualifying:'NQ'})[k]+'</b> · '+d[k].join(' · ')+'</p>').join('')+source('6-31',d.page));
 }
 const checks=new Set();
+function setupChecklist(key,items){
+  const checkbox=(id,text)=>'<label><input type="checkbox" data-check="'+id+'" '+(checks.has(id)?'checked':'')+'> '+text+'</label>';
+  return items.map((text,i)=>{
+    const id=key+':'+i;
+    const challenge=text.match(/^Must include (at least )?([12])(?: challenges?)?: (.+)$/);
+    if(!challenge)return checkbox(id,text);
+    const [,minimum,count,choices]=challenge;
+    const heading='Must include '+(minimum||'')+count+(count==='1'?' challenge':' challenges');
+    const options=choices.replace(/\.$/,'').split(/, (?:or )?/).map((choice,j)=>{
+      const item=choice.replace(/ elevated$/,' elevated hide').replace('two diff scents','two different scents');
+      return checkbox(id+':'+j,item.charAt(0).toUpperCase()+item.slice(1));
+    });
+    return '<fieldset class="setup-options"><legend>'+heading+'</legend>'+options.join('')+'</fieldset>';
+  }).join('');
+}
 function showBrief(k){
   const b=$('brief'),r=CLASSES[k];
   if(!r){b.innerHTML='<button id="backclass">Back to class</button>'+citation(k)+' '+source('11-30',10);$('backclass').onclick=()=>go(prefs.recent.find(id=>MAP_LAYOUTS[id])||'patrol1');return}
@@ -291,7 +306,7 @@ function showBrief(k){
     (r.zoom?'<p>Use '+r.rallyEquiv+' exercises. Confirm the Zoom variation at briefing.</p>':'')+
     (r.name==='Zoom 2'?details('Conditional signs and side changes',ruling(rulings.find(a=>a[2].startsWith('Zoom 2')))):'')+
     (r.series==='Grab Bag'?'<p>Check challenge names at briefing. The overview reverses 3E and 3F compared with the detailed descriptions.</p>':'')+
-    (judge?'<details open><summary>Ring setup & briefing</summary><div class="checkgrid">'+tasks(r,q).map((t,i)=>'<label><input type="checkbox" data-check="'+k+i+'" '+(checks.has(k+i)?'checked':'')+'> '+t+'</label>').join('')+'</div><button id="resetchecks">Clear Setup Checklist</button></details>':details('Before you enter',entryTips(r)))+
+    (judge?'<details open><summary>Ring setup & briefing</summary><div class="checkgrid">'+setupChecklist(k,tasks(r,q))+'</div><button id="resetchecks">Clear Setup Checklist</button></details>':details('Before you enter',entryTips(r)))+
     (r.totalPts?details('Exercise diagrams & scoring · '+r.exercises.length,'<p>Sequence diagrams are schematic. Check the cited exercise and general deductions before scoring.</p>'+r.exercises.map(exerciseGuide).join('')):'')+
     (r.minEx?'<button id="build">View sample course</button>':'')+
     (!r.type?'<button id="example">View measured example</button><button id="faults">Faults & NQs</button>':'')+
